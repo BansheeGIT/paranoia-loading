@@ -19,7 +19,7 @@
   /* Явные top/right/bottom/left вместо inset:0 — старый CEF загрузочного экрана
      GMod не поддерживает свойство inset и схлопывает полноэкранные слои в угол. */
   #slides{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0}
-  #slides .slide{position:absolute;inset:0;background-size:cover;background-position:center;
+  #slides .slide{position:absolute;top:0;right:0;bottom:0;left:0;background-size:cover;background-position:center;
     opacity:0;transition:opacity 1.6s ease-in-out;transform:scale(1.06);animation:kenburns 12s ease-in-out infinite alternate}
   #slides .slide.active{opacity:1}
   @keyframes kenburns{from{transform:scale(1.04)}to{transform:scale(1.14)}}
