@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paranoia SCP-RP — Загрузка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d0f; --panel:#12161a; --card:#171a1d; --border:#34383a;
+    --gold:#b78a2a; --hl:#d0a33a; --txt:#d8d2c4; --txt2:#9b9486; --txt3:#6e6e67;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+    font-family:"Montserrat",sans-serif;user-select:none}
+
+  /* ── Слайдшоу-фон ── */
+  #slides{position:fixed;inset:0;z-index:0}
+  #slides .slide{position:absolute;inset:0;background-size:cover;background-position:center;
+    opacity:0;transition:opacity 1.6s ease-in-out;transform:scale(1.06);animation:kenburns 12s ease-in-out infinite alternate}
+  #slides .slide.active{opacity:1}
+  @keyframes kenburns{from{transform:scale(1.04)}to{transform:scale(1.14)}}
+
+  /* затемнение + виньетка для читаемости текста */
+  #vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at center, rgba(11,13,15,.25) 0%, rgba(11,13,15,.75) 70%, rgba(11,13,15,.95) 100%),
+               linear-gradient(0deg, rgba(11,13,15,.92) 0%, rgba(11,13,15,.2) 35%, rgba(11,13,15,.2) 65%, rgba(11,13,15,.85) 100%)}
+  /* лёгкое «зерно»/scanline для SCP-настроения */
+  #grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;
+    background-image:repeating-linear-gradient(0deg, #000 0, #000 1px, transparent 1px, transparent 3px)}
+
+  /* ── Контент ── */
+  .wrap{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;
+    justify-content:space-between;padding:46px 56px}
+
+  .top{display:flex;align-items:flex-start;justify-content:space-between}
+  .brand .kicker{font-size:13px;letter-spacing:.42em;color:var(--gold);font-weight:600;text-transform:uppercase}
+  .brand h1{font-size:54px;font-weight:800;letter-spacing:.04em;line-height:1;margin-top:6px;
+    text-shadow:0 2px 24px rgba(0,0,0,.7)}
+  .brand h1 b{color:var(--hl)}
+  .gold-line{width:64px;height:3px;background:var(--gold);margin-top:16px}
+
+  .srv{text-align:right;font-size:13px;color:var(--txt2);line-height:1.9}
+  .srv .row b{color:var(--txt);font-weight:600}
+  .srv .row span{color:var(--gold)}
+
+  /* центр — ротация лора/правил */
+  .center{align-self:center;text-align:center;max-width:760px}
+  .tip-label{font-size:12px;letter-spacing:.34em;color:var(--gold);text-transform:uppercase;font-weight:600;margin-bottom:10px}
+  #tip{font-size:19px;color:var(--txt);font-weight:500;min-height:56px;transition:opacity .5s;line-height:1.5}
+
+  /* низ — прогресс + ссылки */
+  .bottom{display:flex;flex-direction:column;gap:20px}
+  .status{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--txt2)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--hl);box-shadow:0 0 12px var(--hl);animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+  .bar{position:relative;height:4px;width:100%;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+  .bar::before{content:"";position:absolute;top:0;left:-40%;height:100%;width:40%;
+    background:linear-gradient(90deg,transparent,var(--gold),var(--hl),transparent);
+    animation:slide 1.6s ease-in-out infinite}
+  @keyframes slide{0%{left:-45%}100%{left:105%}}
+
+  .footer{display:flex;align-items:center;justify-content:space-between}
+  .links{display:flex;gap:12px}
+  .links a{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:5px;
+    background:var(--card);border:1px solid rgba(183,138,42,.35);color:var(--txt);
+    text-decoration:none;font-size:13px;font-weight:600;transition:.2s}
+  .links a:hover{border-color:var(--gold);background:#1c2024;color:var(--hl)}
+
+  /* кнопка звука */
+  #mute{cursor:pointer;width:42px;height:42px;border-radius:50%;background:var(--card);
+    border:1px solid rgba(183,138,42,.35);color:var(--gold);display:flex;align-items:center;
+    justify-content:center;font-size:18px;transition:.2s}
+  #mute:hover{border-color:var(--gold);background:#1c2024}
+</style>
+</head>
+<body>
+  <div id="slides"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="kicker">SCP Foundation · Site-31</div>
+        <h1>PARANOIA <b>SCP-RP</b></h1>
+        <div class="gold-line"></div>
+      </div>
+      <div class="srv">
+        <div class="row"><b id="srv-name">Загрузка...</b></div>
+        <div class="row">Режим: <span id="srv-gm">—</span></div>
+        <div class="row">Карта: <span id="srv-map">—</span></div>
+        <div class="row">Слотов: <span id="srv-max">—</span></div>
+      </div>
+    </div>
+
+    <div class="center">
+      <div class="tip-label">Брифинг персонала</div>
+      <div id="tip"></div>
+    </div>
+
+    <div class="bottom">
+      <div class="status"><span class="dot"></span><span>Загрузка ресурсов комплекса… не закрывайте окно</span></div>
+      <div class="bar"></div>
+      <div class="footer">
+        <div class="links">
+          <a href="https://discord.gg/fVGj26qhAc" target="_blank">Discord</a>
+          <a href="https://docs.google.com/document/d/1aeG8p1s2y17Z7n1Uakwd0wvdyozI81xklwOzF8ykNKY/edit" target="_blank">Правила</a>
+        </div>
+        <div id="mute" title="Звук">♪</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Фоновая музыка. Положи трек в audio/ambient.mp3 -->
+  <audio id="bgm" loop autoplay>
+    <source src="audio/ambient.mp3" type="audio/mpeg">
+    <source src="audio/ambient.ogg" type="audio/ogg">
+  </audio>
+
+<script>
+  // ── 1. Картинки слайдшоу. Положи кадры в img/ и перечисли тут ──
+  const IMAGES = ["img/1.jpg","img/2.jpg","img/3.jpg","img/4.jpg"];
+
+  // ── 2. Строки брифинга (лор/правила), крутятся по кругу ──
+  const TIPS = [
+    "Соблюдайте протоколы содержания. Любое нарушение карается по уставу Зоны-31.",
+    "Д-класс — расходный персонал. Подчиняйтесь приказам в зонах содержания.",
+    "Уровень допуска определяет ваши права. Не превышайте полномочия.",
+    "При прорыве содержания следуйте указаниям Службы безопасности и МОГ.",
+    "RP — основа сервера. Отыгрывайте свою роль, а не игровую механику.",
+    "F9 — справочник Зоны-31: твоя роль, команды и кому ты подчиняешься."
+  ];
+
+  // ── Слайдшоу ──
+  const sc = document.getElementById('slides');
+  IMAGES.forEach((src,i)=>{
+    const d=document.createElement('div');
+    d.className='slide'+(i===0?' active':'');
+    d.style.backgroundImage=`url('${src}')`;
+    d.style.animationDelay=(i*-3)+'s';
+    sc.appendChild(d);
+  });
+  let si=0; const slides=[...sc.children];
+  if(slides.length>1) setInterval(()=>{
+    slides[si].classList.remove('active');
+    si=(si+1)%slides.length;
+    slides[si].classList.add('active');
+  },6000);
+
+  // ── Ротация брифинга ──
+  const tipEl=document.getElementById('tip'); let ti=0;
+  const showTip=()=>{tipEl.style.opacity=0;setTimeout(()=>{tipEl.textContent=TIPS[ti];tipEl.style.opacity=1;ti=(ti+1)%TIPS.length;},500);};
+  showTip(); setInterval(showTip,5000);
+
+  // ── Инфо о сервере из параметров, что передаёт GMod ──
+  const q=new URLSearchParams(location.search);
+  const cap=s=>s?s.replace(/_/g,' '):null;
+  document.getElementById('srv-gm').textContent  = cap(q.get('gamemode')) || 'Paranoia';
+  document.getElementById('srv-map').textContent = q.get('mapname') || 'rp_paranoia_a1';
+  document.getElementById('srv-max').textContent = q.get('maxplayers') || '—';
+  document.getElementById('srv-name').textContent= q.get('servername') || 'PARANOIA SCP-RP | Зона-31';
+
+  // ── Музыка + кнопка mute ──
+  const bgm=document.getElementById('bgm'); bgm.volume=0.45;
+  const mute=document.getElementById('mute');
+  const tryPlay=()=>{ const p=bgm.play(); if(p) p.catch(()=>{}); };
+  tryPlay();
+  // если CEF/браузер заблокировал автоплей — запустим по первому событию
+  ['click','keydown','mousemove'].forEach(e=>window.addEventListener(e,tryPlay,{once:true}));
+  mute.addEventListener('click',()=>{ bgm.muted=!bgm.muted; mute.textContent=bgm.muted?'╳':'♪'; });
+</script>
+</body>
+</html>
