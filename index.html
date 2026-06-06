@@ -16,22 +16,24 @@
     font-family:"Montserrat",sans-serif;user-select:none}
 
   /* ── Слайдшоу-фон ── */
-  #slides{position:fixed;inset:0;z-index:0}
+  /* Явные top/right/bottom/left вместо inset:0 — старый CEF загрузочного экрана
+     GMod не поддерживает свойство inset и схлопывает полноэкранные слои в угол. */
+  #slides{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0}
   #slides .slide{position:absolute;inset:0;background-size:cover;background-position:center;
     opacity:0;transition:opacity 1.6s ease-in-out;transform:scale(1.06);animation:kenburns 12s ease-in-out infinite alternate}
   #slides .slide.active{opacity:1}
   @keyframes kenburns{from{transform:scale(1.04)}to{transform:scale(1.14)}}
 
   /* затемнение + виньетка для читаемости текста */
-  #vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  #vignette{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;
     background:radial-gradient(ellipse at center, rgba(11,13,15,.25) 0%, rgba(11,13,15,.75) 70%, rgba(11,13,15,.95) 100%),
                linear-gradient(0deg, rgba(11,13,15,.92) 0%, rgba(11,13,15,.2) 35%, rgba(11,13,15,.2) 65%, rgba(11,13,15,.85) 100%)}
   /* лёгкое «зерно»/scanline для SCP-настроения */
-  #grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;
+  #grain{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;opacity:.05;
     background-image:repeating-linear-gradient(0deg, #000 0, #000 1px, transparent 1px, transparent 3px)}
 
   /* ── Контент ── */
-  .wrap{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;
+  .wrap{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;display:flex;flex-direction:column;
     justify-content:space-between;padding:46px 56px}
 
   .top{display:flex;align-items:flex-start;justify-content:space-between}
@@ -154,13 +156,28 @@
   const showTip=()=>{tipEl.style.opacity=0;setTimeout(()=>{tipEl.textContent=TIPS[ti];tipEl.style.opacity=1;ti=(ti+1)%TIPS.length;},500);};
   showTip(); setInterval(showTip,5000);
 
-  // ── Инфо о сервере из параметров, что передаёт GMod ──
-  const q=new URLSearchParams(location.search);
-  const cap=s=>s?s.replace(/_/g,' '):null;
-  document.getElementById('srv-gm').textContent  = cap(q.get('gamemode')) || 'Paranoia';
-  document.getElementById('srv-map').textContent = q.get('mapname') || 'rp_paranoia_a1';
-  document.getElementById('srv-max').textContent = q.get('maxplayers') || '—';
-  document.getElementById('srv-name').textContent= q.get('servername') || 'PARANOIA SCP-RP | Зона-31';
+  // ── Инфо о сервере ──
+  // GMod передаёт реальные данные НЕ через URL, а вызовом глобальной функции
+  // GameDetails(...) на странице загрузки. URL-параметры остаются только как
+  // fallback для проверки в обычном браузере (вне игры).
+  function applyServerInfo(servername, mapname, maxplayers, gamemode){
+    const cap = s => s ? String(s).replace(/_/g,' ') : null;
+    if (gamemode)   document.getElementById('srv-gm').textContent   = cap(gamemode);
+    if (mapname)    document.getElementById('srv-map').textContent  = mapname;
+    if (servername) document.getElementById('srv-name').textContent = servername;
+    const max = parseInt(maxplayers, 10);
+    document.getElementById('srv-max').textContent =
+      (isFinite(max) && max > 0) ? ('0 / ' + max) : '0 / —';
+  }
+
+  // Официальный колбэк загрузочного экрана GMod.
+  window.GameDetails = function(servername, serverurl, mapname, maxplayers, steamid, gamemode){
+    applyServerInfo(servername, mapname, maxplayers, gamemode);
+  };
+
+  // Fallback на URL-параметры (просмотр в браузере, не в GMod).
+  const q = new URLSearchParams(location.search);
+  applyServerInfo(q.get('servername'), q.get('mapname'), q.get('maxplayers'), q.get('gamemode'));
 
   // ── Музыка + кнопка mute ──
   const bgm=document.getElementById('bgm'); bgm.volume=0.45;
