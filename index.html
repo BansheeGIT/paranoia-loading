@@ -180,7 +180,7 @@
   applyServerInfo(q.get('servername'), q.get('mapname'), q.get('maxplayers'), q.get('gamemode'));
 
   // ── Музыка + кнопка mute ──
-  const bgm=document.getElementById('bgm'); bgm.volume=0.45;
+  const bgm=document.getElementById('bgm'); bgm.volume=0.22;
   const mute=document.getElementById('mute');
   const tryPlay=()=>{ const p=bgm.play(); if(p) p.catch(()=>{}); };
   tryPlay();
